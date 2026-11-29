@@ -4,6 +4,7 @@ import { ProcessTimeline } from "@/components/process-timeline";
 import { RecordSheet } from "@/components/record-sheet";
 import { CvAttachment } from "./cv-attachment";
 import { MatchScore } from "./match-score";
+import { AttachmentList, BriefSummary } from "./own-work";
 import { stageLabels, type Application, type Stage } from "./model";
 
 type RecordEvent = { stage: Stage; at: string; note?: string };
@@ -24,7 +25,16 @@ export function ApplicationRecord({
 }: {
   application: Pick<
     Application,
-    "candidateId" | "candidateName" | "jobTitle" | "stage" | "answer" | "cv" | "score" | "summary"
+    | "candidateId"
+    | "candidateName"
+    | "jobTitle"
+    | "stage"
+    | "answer"
+    | "cv"
+    | "score"
+    | "summary"
+    | "ownWork"
+    | "brief"
   >;
   companyName: string;
   audience: "candidate" | "employer";
@@ -55,7 +65,7 @@ export function ApplicationRecord({
           <span className="record-stage" tabIndex={-1} ref={statusRef}>
             {stageLabels[application.stage]}
           </span>
-          <MatchScore score={application.score} />
+          {candidate && <MatchScore score={application.score} />}
           {submitted && (
             <span>
               Złożona:{" "}
@@ -75,6 +85,23 @@ export function ApplicationRecord({
                 <>
                   <h3>Przesłana aplikacja</h3>
                   <p>{application.answer}</p>
+                </>
+              ),
+            },
+            {
+              value: "own-work",
+              label: "Własna praca",
+              content: (
+                <>
+                  <h3>Co kandydat zrobił sam</h3>
+                  {application.ownWork.text ? (
+                    <p>{application.ownWork.text}</p>
+                  ) : (
+                    <p className="record-caption">Kandydat nie wypełnił tego pola.</p>
+                  )}
+                  {application.ownWork.attachments.length > 0 && (
+                    <AttachmentList attachments={application.ownWork.attachments} />
+                  )}
                 </>
               ),
             },
@@ -110,10 +137,21 @@ export function ApplicationRecord({
               }))}
             />
           </section>
-          <section className="record-summary" aria-labelledby="summary-heading">
-            <h2 id="summary-heading">Podsumowanie</h2>
-            <p>{application.summary}</p>
-          </section>
+          {candidate ? (
+            <section className="record-summary" aria-labelledby="summary-heading">
+              <h2 id="summary-heading">Podsumowanie</h2>
+              <p>{application.summary}</p>
+            </section>
+          ) : (
+            <section className="record-summary" aria-labelledby="summary-heading">
+              <h2 id="summary-heading">Brief kandydata</h2>
+              <BriefSummary brief={application.brief} questions />
+              <p className="record-caption">
+                Symulacja: brief i ocenę opisu przygotowuje AI w scenariuszu. Cytat to słowa
+                kandydata bez zmian.
+              </p>
+            </section>
+          )}
         </aside>
       </div>
     </article>

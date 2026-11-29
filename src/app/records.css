@@ -337,3 +337,129 @@
   border-radius: 10px;
   background: var(--gui-canvas);
 }
+
+/* I5 recruiter brief (host extension): reading rows plus four rule answers instead of a score. */
+.brief-intro {
+  max-width: 70ch;
+  margin-bottom: 24px;
+  color: var(--gui-text-muted);
+  font-size: 15px;
+  line-height: 1.6;
+}
+.brief {
+  margin-top: 16px;
+  display: grid;
+  gap: 16px;
+}
+.brief-rows {
+  display: grid;
+  gap: 10px;
+  margin: 0;
+}
+.brief-rows > div {
+  display: grid;
+  grid-template-columns: minmax(120px, 170px) minmax(0, 1fr);
+  gap: 12px;
+}
+.brief-rows dt {
+  color: var(--gui-text-muted);
+  font-size: 13px;
+  line-height: 1.6;
+}
+.brief-rows dd {
+  margin: 0;
+  overflow-wrap: anywhere;
+  line-height: 1.6;
+}
+.brief-criteria {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px;
+  padding: 0;
+  margin: 0;
+  list-style: none;
+}
+.brief-criteria li {
+  display: grid;
+  gap: 4px;
+  padding: 3px 12px;
+  border: 1px solid #181818;
+  border-radius: 18px;
+  font-size: 13px;
+  line-height: 1.6;
+}
+.brief-criteria li[data-met] {
+  border-color: #ffe0f7;
+  background: #ffe0f7;
+}
+.record-summary .brief-criteria {
+  flex-direction: column;
+}
+.record-summary .brief-criteria li {
+  border-radius: 10px;
+  padding: 8px 12px;
+}
+.record-summary .brief-rows > div {
+  grid-template-columns: 1fr;
+  gap: 2px;
+}
+.brief-question {
+  color: var(--gui-text-muted);
+}
+.own-work-attachments {
+  display: grid;
+  gap: 8px;
+  padding: 0;
+  margin: 16px 0 0;
+  list-style: none;
+}
+.own-work-attachments li {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  min-height: 44px;
+  padding: 6px 6px 6px 14px;
+  border: 1px solid #d8d5d1;
+  border-radius: 10px;
+  overflow-wrap: anywhere;
+}
+.own-work-attachments li > svg {
+  flex: none;
+  width: 18px;
+  height: 18px;
+}
+.own-work-attachments li > :last-child[data-slot="button"] {
+  margin-left: auto;
+}
+.own-work-kind {
+  flex: none;
+  color: var(--gui-text-muted);
+  font-size: 13px;
+}
+@media (max-width: 700px) {
+  .brief-rows > div {
+    grid-template-columns: 1fr;
+    gap: 2px;
+  }
+}
+/* Badge for applications with at least CLEAR_ROLE_THRESHOLD rule answers. Yellow is the kit's mark role
+   (not an action); the quote icon means "described by the candidate", not verified. */
+.brief-badge {
+  display: inline-flex;
+  align-items: center;
+  max-width: 100%;
+  padding: 3px 12px;
+  border-radius: 18px;
+  gap: 6px;
+  border: 1px solid #181818;
+  background: #ffe45b;
+  color: #181818;
+  font-size: 13px;
+  font-weight: 600;
+  line-height: 1.6;
+}
+.brief-badge > svg {
+  flex: none;
+  width: 14px;
+  height: 14px;
+}

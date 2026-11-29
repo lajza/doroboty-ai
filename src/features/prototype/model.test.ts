@@ -1,5 +1,5 @@
 import { describe, expect, it } from "vitest";
-import { initialState, transition, stateSchema, type State } from "./model";
+import { initialState, rankApplications, stateSchema, transition, type State } from "./model";
 const time = "2026-11-03T10:00:00.000Z";
 function as(state: State, id: string) {
   return transition(state, { type: "select_person", id });
@@ -33,7 +33,7 @@ describe("coherent browser scenario", () => {
     };
     expect(() => transition(s, input, time)).toThrow("Zatwierdź");
     expect(() => transition(submitted(), { ...input, consent: true }, time)).toThrow("już wysłana");
-    expect(s.applications).toHaveLength(1);
+    expect(s.applications).toHaveLength(initialState().applications.length);
   });
   it("preserves approved sources while profile and notes evolve", () => {
     const s = submitted();
@@ -137,5 +137,72 @@ describe("coherent browser scenario", () => {
     expect(() =>
       transition(state, { type: "publish", job: { ...updated, salaryMin: 500, salaryMax: 1 } }),
     ).toThrow();
+  });
+});
+
+describe("own-work field and recruiter brief (I5)", () => {
+  const job = () => initialState().jobs[0];
+  it("orders seeded applications by the role-description rule, not Match Score", () => {
+    const s = initialState();
+    const ranked = rankApplications(s.applications.filter((x) => x.jobId === job().id));
+    expect(ranked.map((x) => x.candidateName)).toEqual([
+      "Ewa Lis",
+      "Piotr Wrona",
+      "Marek Nowak",
+      "Joanna Krawczyk",
+      "Kamil Duda",
+      "Agata Sowa",
+      "Bartosz Nowicki",
+    ]);
+  });
+  it("keeps the candidate's own two sentences unchanged in the brief", () => {
+    const s = as(initialState(), "candidate-anna");
+    const next = transition(
+      s,
+      {
+        type: "submit",
+        jobId: s.jobs[1].id,
+        notes: "",
+        generated: "",
+        answer: "Approved application with sufficient context.",
+        ownWork: {
+          text: "Sama prowadziłam wdrożenie asystenta. Zdefiniowałam kategorie zgłoszeń! Trzecie zdanie.",
+          attachments: [{ kind: "link", name: "Case study", url: "https://example.com" }],
+        },
+        consent: true,
+      },
+      time,
+      "application-anna-own",
+    );
+    const app = next.applications.find((x) => x.id === "application-anna-own")!;
+    expect(app.brief?.ownPart).toBe(
+      "Sama prowadziłam wdrożenie asystenta. Zdefiniowałam kategorie zgłoszeń!",
+    );
+    expect(app.ownWork.attachments).toHaveLength(1);
+  });
+  it("marks an empty own-work field as missing on all four questions", () => {
+    const next = submitted();
+    const app = next.applications.find((x) => x.id === "application-anna")!;
+    expect(Object.values(app.brief!.criteria).every((x) => !x)).toBe(true);
+  });
+  it("rejects attachment links that are not http(s)", () => {
+    const s = initialState();
+    s.applications[0].ownWork.attachments.push({
+      kind: "link",
+      name: "x",
+      url: "javascript:alert(1)",
+    });
+    expect(() => stateSchema.parse(s)).toThrow();
+  });
+  it("loads version-1 saves without own-work fields", () => {
+    const legacy = JSON.parse(JSON.stringify(initialState()));
+    for (const a of legacy.applications) {
+      delete a.ownWork;
+      delete a.brief;
+    }
+    for (const p of legacy.people) delete p.listed;
+    const parsed = stateSchema.parse(legacy);
+    expect(parsed.applications[0].ownWork).toEqual({ text: "", attachments: [] });
+    expect(parsed.applications[0].brief).toBeNull();
   });
 });

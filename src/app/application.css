@@ -299,3 +299,55 @@
   background: var(--gui-color-1);
   color: var(--gui-text);
 }
+
+/* I5 own-work field: optional text, link input and file pickers styled as outline actions. */
+.own-work-editor > .field {
+  margin-top: 16px;
+}
+.own-work-add {
+  display: grid;
+  gap: 12px;
+  margin-top: 16px;
+}
+.own-work-link {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: flex-end;
+  gap: 10px;
+}
+.own-work-link > .field {
+  flex: 1 1 260px;
+}
+.own-work-files {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 10px;
+}
+.own-work-file {
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+  min-height: 44px;
+  padding: 8px 16px;
+  border: 1px solid #181818;
+  border-radius: 10px;
+  background: #fff;
+  font-size: 14px;
+  font-weight: 600;
+  cursor: pointer;
+}
+.own-work-file > svg {
+  width: 18px;
+  height: 18px;
+}
+.own-work-file:hover {
+  background: #ffe0f7;
+}
+.own-work-file:focus-within {
+  outline: 2px solid var(--gui-focus);
+  outline-offset: 2px;
+}
+.own-work-file[data-disabled] {
+  opacity: 0.5;
+  cursor: not-allowed;
+}

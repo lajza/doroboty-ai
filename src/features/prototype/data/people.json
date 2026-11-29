@@ -8,7 +8,18 @@
     "location": "Warszawa",
     "cv": "Anna Kowalska — Product Manager\n2022–2026: prowadzenie rozwoju narzędzi dla zespołów operacyjnych. Badania z 18 użytkownikami, priorytetyzacja i wdrożenie asystenta do zgłoszeń. Skrócenie czasu obsługi o 30%.\n2019–2022: Product Analyst. Analiza lejków i eksperymenty A/B.\nUmiejętności: discovery, analityka produktu, współpraca z inżynierami, prototypowanie AI.",
     "exampleScore": 84,
-    "exampleSummary": "Doświadczenie w badaniach użytkowników i wdrażaniu automatyzacji. Warto porozmawiać o sposobie mierzenia efektów i współpracy z zespołem."
+    "exampleSummary": "Doświadczenie w badaniach użytkowników i wdrażaniu automatyzacji. Warto porozmawiać o sposobie mierzenia efektów i współpracy z zespołem.",
+    "exampleBrief": {
+      "project": "Asystent do zgłoszeń dla zespołów operacyjnych.",
+      "effect": "Skrócenie czasu obsługi o 30% (według CV; sposób pomiaru do potwierdzenia).",
+      "missing": "Brak granicy roli: kto budował rozwiązanie, kto decydował o wdrożeniu.",
+      "criteria": {
+        "responsibility": true,
+        "task": true,
+        "effect": true,
+        "boundary": false
+      }
+    }
   },
   {
     "id": "candidate-marek",
@@ -19,7 +30,90 @@
     "location": "Kraków",
     "cv": "Marek Nowak — Product Owner\n2021–2026: rozwój platformy B2B. Automatyzacja obsługi zgłoszeń i skrócenie czasu odpowiedzi o 25%. Prowadzenie warsztatów z użytkownikami, praca z backlogiem i zespołem wdrożeniowym.",
     "exampleScore": 72,
-    "exampleSummary": "Doświadczenie w produktach B2B i automatyzacji obsługi. Podczas rozmowy warto doprecyzować zakres samodzielnych decyzji."
+    "exampleSummary": "Doświadczenie w produktach B2B i automatyzacji obsługi. Podczas rozmowy warto doprecyzować zakres samodzielnych decyzji.",
+    "exampleBrief": {
+      "project": "Automatyzacja obsługi zgłoszeń na platformie B2B.",
+      "effect": "Skrócenie czasu odpowiedzi o 25%.",
+      "missing": "Brak konkretnego zadania i granicy roli: nazwany jest obszar projektu, nie własny krok pracy.",
+      "criteria": {
+        "responsibility": true,
+        "task": false,
+        "effect": true,
+        "boundary": false
+      }
+    }
+  },
+  {
+    "id": "candidate-ewa",
+    "role": "candidate",
+    "name": "Ewa Lis",
+    "headline": "Product Manager · automatyzacja obsługi",
+    "bio": "Syntetyczny kandydat do scenariusza briefów.",
+    "location": "Gdańsk",
+    "cv": "Ewa Lis — Product Manager\n2023–2026: produkt dla zespołów obsługi klienta, klasyfikacja i routing zgłoszeń.\n2020–2023: analityczka procesów operacyjnych.\nUmiejętności: discovery, metryki produktu, praca z zespołem ML.",
+    "exampleScore": 78,
+    "exampleSummary": "Scenariuszowe podsumowanie niewidoczne w widoku briefów.",
+    "listed": false
+  },
+  {
+    "id": "candidate-piotr",
+    "role": "candidate",
+    "name": "Piotr Wrona",
+    "headline": "Product Owner · narzędzia wewnętrzne",
+    "bio": "Syntetyczny kandydat do scenariusza briefów.",
+    "location": "Wrocław",
+    "cv": "Piotr Wrona — Product Owner\n2022–2026: narzędzia wewnętrzne dla działu finansów, asystent do opisu faktur.\nUmiejętności: backlog, testy z użytkownikami, prompt design.",
+    "exampleScore": 81,
+    "exampleSummary": "Scenariuszowe podsumowanie niewidoczne w widoku briefów.",
+    "listed": false
+  },
+  {
+    "id": "candidate-joanna",
+    "role": "candidate",
+    "name": "Joanna Krawczyk",
+    "headline": "Product Manager · B2B SaaS",
+    "bio": "Syntetyczny kandydat do scenariusza briefów.",
+    "location": "Poznań",
+    "cv": "Joanna Krawczyk — Product Manager\n2021–2026: B2B SaaS dla e-commerce, wyszukiwarka produktów.\nUmiejętności: roadmapa, badania, współpraca z inżynierami.",
+    "exampleScore": 86,
+    "exampleSummary": "Scenariuszowe podsumowanie niewidoczne w widoku briefów.",
+    "listed": false
+  },
+  {
+    "id": "candidate-kamil",
+    "role": "candidate",
+    "name": "Kamil Duda",
+    "headline": "Specjalista ds. transformacji AI",
+    "bio": "Syntetyczny kandydat do scenariusza briefów.",
+    "location": "Kraków",
+    "cv": "Kamil Duda — specjalista ds. transformacji AI\n2023–2026: program wdrażania narzędzi AI w firmie usługowej, szkolenia.\nUmiejętności: warsztaty, komunikacja, dokumentacja.",
+    "exampleScore": 90,
+    "exampleSummary": "Scenariuszowe podsumowanie niewidoczne w widoku briefów.",
+    "listed": false
+  },
+  {
+    "id": "candidate-agata",
+    "role": "candidate",
+    "name": "Agata Sowa",
+    "headline": "Trenerka · AI w pracy zespołów",
+    "bio": "Syntetyczny kandydat do scenariusza briefów.",
+    "location": "Łódź",
+    "cv": "Agata Sowa — trenerka i konsultantka\n2022–2026: szkolenia z narzędzi AI dla zespołów sprzedaży.\nUmiejętności: warsztaty, materiały szkoleniowe.",
+    "exampleScore": 83,
+    "exampleSummary": "Scenariuszowe podsumowanie niewidoczne w widoku briefów.",
+    "listed": false
+  },
+  {
+    "id": "candidate-bartosz",
+    "role": "candidate",
+    "name": "Bartosz Nowicki",
+    "headline": "Product Manager",
+    "bio": "Syntetyczny kandydat do scenariusza briefów.",
+    "location": "Warszawa",
+    "cv": "Bartosz Nowicki — Product Manager\n2020–2026: produkty cyfrowe w kilku branżach.\nUmiejętności: zarządzanie produktem, AI, komunikacja.",
+    "exampleScore": 88,
+    "exampleSummary": "Scenariuszowe podsumowanie niewidoczne w widoku briefów.",
+    "listed": false
   },
   {
     "id": "employer-brightlabs",

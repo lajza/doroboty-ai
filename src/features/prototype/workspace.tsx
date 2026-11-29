@@ -1,6 +1,6 @@
 import { useEffect, useRef, useState, type FormEvent, type ReactNode } from "react";
 import { Link, Navigate, useNavigate, useParams, useSearchParams } from "react-router";
-import { CheckCircle2, FileText } from "lucide-react";
+import { CheckCircle2, FileText, Quote } from "lucide-react";
 import { ConfettiBurst, type ConfettiOrigin } from "@/components/confetti-burst";
 import { BackLink } from "@/components/back-link";
 import { Button, buttonVariants } from "@/components/ui/button";
@@ -10,7 +10,17 @@ import { Checkbox } from "@/components/ui/checkbox";
 import { JobCard } from "@/features/jobs/job-card";
 import { ApplicationOfferPreview } from "@/features/jobs/application-offer-preview";
 import { usePrototype } from "./store";
-import { currentPerson, publishedJobs, stageLabels, MIN_APPLICATION_ANSWER_LENGTH } from "./model";
+import {
+  currentPerson,
+  emptyOwnWork,
+  publishedJobs,
+  CLEAR_ROLE_THRESHOLD,
+  criteriaCount,
+  rankApplications,
+  stageLabels,
+  MIN_APPLICATION_ANSWER_LENGTH,
+} from "./model";
+import { BriefSummary, OwnWorkEditor } from "./own-work";
 import { PageTitle, Empty, NotFound, Notice } from "./shell";
 import { CvAttachment } from "./cv-attachment";
 import { MatchScore } from "./match-score";
@@ -33,8 +43,8 @@ export function PersonPicker() {
   const audience = params.get("audience");
   const people =
     audience === "candidate" || audience === "employer"
-      ? state.people.filter((person) => person.role === audience)
-      : state.people;
+      ? state.people.filter((person) => person.role === audience && person.listed)
+      : state.people.filter((person) => person.listed);
   const safeNext = next && /^\/(?!\/)/.test(next) && !next.startsWith("/auth") ? next : null;
   return (
     <section className="prototype-section max-w-4xl">
@@ -239,6 +249,7 @@ export function ApplyPage() {
   const notes = draft?.notes ?? "";
   const generated = draft?.generated ?? "";
   const [answer, setAnswer] = useState(draft?.answer ?? "");
+  const [ownWork, setOwnWork] = useState(draft?.ownWork ?? emptyOwnWork());
   const [consent, setConsent] = useState(false);
   const [message, setMessage] = useState("");
   const [attempted, setAttempted] = useState(false);
@@ -281,7 +292,7 @@ export function ApplyPage() {
       document.getElementById("application-consent")?.focus();
       return;
     }
-    if (run({ type: "submit", jobId: job!.id, notes, generated, answer, consent })) {
+    if (run({ type: "submit", jobId: job!.id, notes, generated, answer, ownWork, consent })) {
       submittedOnce.current = true;
       setSubmitted(true);
       if (!window.matchMedia("(prefers-reduced-motion: reduce)").matches) {
@@ -352,6 +363,14 @@ export function ApplyPage() {
                 : `Minimum ${MIN_APPLICATION_ANSWER_LENGTH} znaków. Obecnie: ${answerLength}.`}
             </p>
           </section>
+          <OwnWorkEditor
+            value={ownWork}
+            disabled={submitted}
+            onChange={(next) => {
+              setOwnWork(next);
+              setConsent(false);
+            }}
+          />
           <div className="application-form-section application-submit">
             <label className="application-consent">
               <Checkbox
@@ -387,7 +406,7 @@ export function ApplyPage() {
                 disabled={submitted}
                 variant="outline"
                 onClick={() => {
-                  if (run({ type: "draft", jobId: job.id, notes, generated, answer }))
+                  if (run({ type: "draft", jobId: job.id, notes, generated, answer, ownWork }))
                     setMessage("Szkic został zapisany.");
                 }}
               >
@@ -415,16 +434,26 @@ export function ApplicationsPage({ employer = false }: { employer?: boolean }) {
   const person = currentPerson(state)!;
   const [query, setQuery] = useState("");
   const [params] = useSearchParams();
-  const applications = state.applications.filter(
+  const filtered = state.applications.filter(
     (x) =>
       (employer ? x.companyId === person.companyId : x.candidateId === person.id) &&
       `${x.candidateName} ${x.jobTitle}`
         .toLocaleLowerCase("pl")
         .includes(query.toLocaleLowerCase("pl")),
   );
+  // Employers see the I5 order (role-description rule); candidates keep submission order.
+  const applications = employer ? rankApplications(filtered) : filtered;
   return (
     <>
       <PageTitle>{employer ? "Kandydaci" : "Moje aplikacje"}</PageTitle>
+      {employer && (
+        <p className="brief-intro">
+          Lista zaczyna się od osób, które najjaśniej opisały własną rolę: za co odpowiadały, jakie
+          zadanie zmieniały, czy rozwiązanie weszło do użycia i gdzie kończyła się ich część. Brief
+          i ocenę opisu przygotowuje AI w symulacji scenariusza; zdanie o własnej pracy to słowa
+          kandydata bez zmian.
+        </p>
+      )}
       {params.has("wyslano") && (
         <Notice>
           <CheckCircle2 className="inline size-5" /> Aplikacja została wysłana.
@@ -452,9 +481,15 @@ export function ApplicationsPage({ employer = false }: { employer?: boolean }) {
                   </p>
                   <p>{stageLabels[a.stage]}</p>
                 </div>
-                <MatchScore score={a.score} />
+                {!employer && <MatchScore score={a.score} />}
+                {employer && criteriaCount(a.brief) >= CLEAR_ROLE_THRESHOLD && (
+                  <span className="brief-badge">
+                    <Quote aria-hidden="true" />
+                    Jasny opis własnej roli
+                  </span>
+                )}
               </div>
-              {employer && <p className="mt-4 text-muted-foreground">{a.summary}</p>}
+              {employer && <BriefSummary brief={a.brief} />}
             </article>
           ))
         ) : (

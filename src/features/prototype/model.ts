@@ -1,6 +1,7 @@
 import { z } from "zod";
 import marketplace from "./data/marketplace.json" with { type: "json" };
 import people from "./data/people.json" with { type: "json" };
+import seeds from "./data/own-work-seeds.json" with { type: "json" };
 import type { JobWithCompany } from "@/features/jobs/types";
 
 const id = z
@@ -11,6 +12,45 @@ const id = z
 const shortText = z.string().trim().min(1).max(200);
 const text = z.string().trim().max(12000);
 export const MIN_APPLICATION_ANSWER_LENGTH = 20;
+export const MAX_OWN_WORK_ATTACHMENTS = 10;
+
+/** Candidate material describing what they did themselves (I5). Only names, kinds and links are stored. */
+export const attachmentKinds = ["link", "image", "audio", "video"] as const;
+export type AttachmentKind = (typeof attachmentKinds)[number];
+const attachmentSchema = z.object({
+  kind: z.enum(attachmentKinds),
+  name: shortText,
+  // Only http(s) links are rendered; imports cannot inject other URL schemes into href.
+  url: z
+    .string()
+    .trim()
+    .max(500)
+    .regex(/^(https?:\/\/\S+)?$/)
+    .default(""),
+});
+export const ownWorkSchema = z.object({
+  text: text.default(""),
+  attachments: z.array(attachmentSchema).max(MAX_OWN_WORK_ATTACHMENTS).default([]),
+});
+export type OwnWork = z.infer<typeof ownWorkSchema>;
+export const emptyOwnWork = (): OwnWork => ({ text: "", attachments: [] });
+
+/** The four ordering-rule questions (Q1–Q4). Ties are broken by Q1, then Q3; see rankApplications. */
+export const briefCriteria = ["responsibility", "task", "effect", "boundary"] as const;
+export type BriefCriterion = (typeof briefCriteria)[number];
+const briefSchema = z.object({
+  project: text,
+  ownPart: text,
+  effect: text,
+  missing: text,
+  criteria: z.object({
+    responsibility: z.boolean(),
+    task: z.boolean(),
+    effect: z.boolean(),
+    boundary: z.boolean(),
+  }),
+});
+export type Brief = z.infer<typeof briefSchema>;
 const companySchema = z.object({
   id,
   slug: id,
@@ -72,6 +112,10 @@ const personSchema = profileSchema.extend({
   cv: text,
   exampleScore: z.number().int().min(0).max(100),
   exampleSummary: text,
+  /** Prepared scenario brief used when this candidate submits own-work material. */
+  exampleBrief: briefSchema.omit({ ownPart: true }).optional(),
+  /** Seeded synthetic candidates are hidden from the persona picker. */
+  listed: z.boolean().default(true),
 });
 export const stages = [
   "submitted",
@@ -117,6 +161,8 @@ const applicationSchema = z.object({
   generatedAnswer: text,
   score: z.number().int().min(0).max(100),
   summary: text,
+  ownWork: ownWorkSchema.default(emptyOwnWork),
+  brief: briefSchema.nullable().default(null),
   stage: z.enum(stages),
   events: z
     .array(z.object({ stage: z.enum(stages), at: z.iso.datetime(), note: text }))
@@ -129,6 +175,7 @@ const draftSchema = z.object({
   notes: text,
   generated: text,
   answer: text,
+  ownWork: ownWorkSchema.default(emptyOwnWork),
 });
 export const stateSchema = z
   .object({
@@ -201,13 +248,21 @@ export type Action =
   | { type: "select_person"; id: string | null }
   | { type: "profile"; value: z.infer<typeof profileSchema> }
   | { type: "toggle_saved"; jobId: string }
-  | { type: "draft"; jobId: string; notes: string; generated: string; answer: string }
+  | {
+      type: "draft";
+      jobId: string;
+      notes: string;
+      generated: string;
+      answer: string;
+      ownWork?: OwnWork;
+    }
   | {
       type: "submit";
       jobId: string;
       notes: string;
       generated: string;
       answer: string;
+      ownWork?: OwnWork;
       consent: boolean;
     }
   | { type: "stage"; applicationId: string; stage: Stage; note: string }
@@ -241,9 +296,32 @@ export function initialState(): State {
     generatedAnswer: "",
     score: bob.exampleScore,
     summary: bob.exampleSummary,
+    ownWork: emptyOwnWork(),
+    brief: seeds.marekBrief,
     stage: "submitted",
     events: [{ stage: "submitted", at: "2026-11-02T09:00:00.000Z", note: "" }],
   });
+  for (const seed of seeds.applications) {
+    const person = state.people.find((x) => x.id === seed.candidateId)!;
+    state.applications.push({
+      id: seed.id,
+      candidateId: person.id,
+      jobId: job.id,
+      companyId: job.companyId,
+      jobTitle: job.title,
+      candidateName: person.name,
+      cv: person.cv,
+      answer: seed.answer,
+      sourceNotes: "",
+      generatedAnswer: "",
+      score: person.exampleScore,
+      summary: person.exampleSummary,
+      ownWork: ownWorkSchema.parse(seed.ownWork),
+      brief: seed.brief,
+      stage: "submitted",
+      events: [{ stage: "submitted", at: seed.submittedAt, note: "" }],
+    });
+  }
   return stateSchema.parse(state);
 }
 export function publishedJobs(state: State): JobWithCompany[] {
@@ -312,6 +390,8 @@ export function transition(
         generatedAnswer: action.generated,
         score: p.exampleScore,
         summary: p.exampleSummary,
+        ownWork: ownWorkSchema.parse(action.ownWork ?? emptyOwnWork()),
+        brief: scenarioBrief(p, ownWorkSchema.parse(action.ownWork ?? emptyOwnWork())),
         stage: "submitted",
         events: [{ stage: "submitted", at: now, note: "" }],
       }),
@@ -352,4 +432,39 @@ export function transition(
     );
   }
   return stateSchema.parse(s);
+}
+
+/** Scenario brief: prepared project/effect/criteria plus the candidate's own first two sentences, unchanged. */
+export function scenarioBrief(person: Person, ownWork: OwnWork): Brief | null {
+  const sentences = ownWork.text.trim().match(/[^.!?]+[.!?]*/g) ?? [];
+  const ownPart = sentences
+    .slice(0, 2)
+    .map((x) => x.trim())
+    .join(" ");
+  if (!ownPart && ownWork.attachments.length === 0)
+    return {
+      project: "",
+      ownPart: "",
+      effect: "",
+      missing: "Kandydat nie opisał, co zrobił sam, i nie dodał materiałów.",
+      criteria: { responsibility: false, task: false, effect: false, boundary: false },
+    };
+  if (!person.exampleBrief) return null;
+  return { ...person.exampleBrief, ownPart };
+}
+/** Minimum number of rule answers for the "Jasny opis własnej roli" badge (decision 2026-11-29). */
+export const CLEAR_ROLE_THRESHOLD = 3;
+export function criteriaCount(brief: Brief | null) {
+  return brief ? briefCriteria.filter((key) => brief.criteria[key]).length : -1;
+}
+/** I5 ordering: number of "yes" answers, then Q1 (own responsibility), then Q3 (effect in use), then earlier submission. */
+export function rankApplications<T extends Pick<Application, "brief" | "events">>(items: T[]): T[] {
+  const flag = (x: T, key: BriefCriterion) => (x.brief?.criteria[key] ? 1 : 0);
+  return [...items].sort(
+    (a, b) =>
+      criteriaCount(b.brief) - criteriaCount(a.brief) ||
+      flag(b, "responsibility") - flag(a, "responsibility") ||
+      flag(b, "effect") - flag(a, "effect") ||
+      a.events[0].at.localeCompare(b.events[0].at),
+  );
 }

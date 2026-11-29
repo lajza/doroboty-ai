@@ -1,0 +1,177 @@
+{
+  "marekBrief": {
+    "project": "Automatyzacja obsługi zgłoszeń na platformie B2B.",
+    "ownPart": "Pracowałem nad automatyzacją obsługi zgłoszeń. Poprowadziłem badania z użytkownikami i wdrożenie, które skróciło czas odpowiedzi o 25%.",
+    "effect": "Skrócenie czasu odpowiedzi o 25%.",
+    "missing": "Kandydat nie wypełnił pola o własnej pracy; brief powstał z odpowiedzi. Brak konkretnego zadania i granicy roli.",
+    "criteria": {
+      "responsibility": true,
+      "task": false,
+      "effect": true,
+      "boundary": false
+    }
+  },
+  "applications": [
+    {
+      "id": "application-seed-1",
+      "candidateId": "candidate-ewa",
+      "answer": "Szukam roli, w której będę odpowiadać za produkt AI od problemu do wdrożenia. Ostatnie trzy lata pracowałam z zespołami obsługi klienta.",
+      "ownWork": {
+        "text": "Odpowiadałam za wdrożenie automatycznego przydzielania zgłoszeń w zespole obsługi (8 osób). Sama zdefiniowałam kategorie, progi pewności i ścieżkę ręcznej korekty, a inżynier ML zbudował model. Po sześciu tygodniach 70% zgłoszeń trafiało od razu do właściwej kolejki; sprawdzaliśmy to co tydzień w raporcie kolejek. Decyzję o wyłączeniu ręcznego sortowania podjął kierownik zmiany.",
+        "attachments": [
+          {
+            "kind": "image",
+            "name": "raport-kolejek-tydzien-6.png",
+            "url": ""
+          },
+          {
+            "kind": "video",
+            "name": "Omówienie wdrożenia (4 min)",
+            "url": "https://example.com/nagranie-ewa"
+          }
+        ]
+      },
+      "brief": {
+        "project": "Automatyczne przydzielanie zgłoszeń w zespole obsługi (8 osób).",
+        "ownPart": "Odpowiadałam za wdrożenie automatycznego przydzielania zgłoszeń w zespole obsługi (8 osób). Sama zdefiniowałam kategorie, progi pewności i ścieżkę ręcznej korekty, a inżynier ML zbudował model.",
+        "effect": "70% zgłoszeń trafia od razu do właściwej kolejki, mierzone co tydzień w raporcie kolejek.",
+        "missing": "Brak informacji, co nie zadziałało i jak to poprawiano.",
+        "criteria": {
+          "responsibility": true,
+          "task": true,
+          "effect": true,
+          "boundary": true
+        }
+      },
+      "submittedAt": "2026-11-03T10:15:00.000Z"
+    },
+    {
+      "id": "application-seed-2",
+      "candidateId": "candidate-piotr",
+      "answer": "Chcę rozwijać produkty AI, które realnie odciążają ludzi w powtarzalnej pracy.",
+      "ownWork": {
+        "text": "Odpowiadałem za asystenta, który podpowiada opis kosztów do faktur w dziale finansów. Przepisałem z księgowymi reguły opisu i przetestowałem podpowiedzi na 400 fakturach z poprzedniego kwartału. Po wdrożeniu czas opisu jednej faktury spadł z około 4 do 1,5 minuty według pomiaru z systemu obiegu dokumentów.",
+        "attachments": [
+          {
+            "kind": "link",
+            "name": "Opis case study",
+            "url": "https://example.com/case-piotr"
+          }
+        ]
+      },
+      "brief": {
+        "project": "Asystent opisu kosztów do faktur w dziale finansów.",
+        "ownPart": "Odpowiadałem za asystenta, który podpowiada opis kosztów do faktur w dziale finansów. Przepisałem z księgowymi reguły opisu i przetestowałem podpowiedzi na 400 fakturach z poprzedniego kwartału.",
+        "effect": "Czas opisu faktury spadł z ok. 4 do 1,5 minuty (pomiar z systemu obiegu dokumentów).",
+        "missing": "Nie wiadomo, kto budował integrację i kto decydował o wdrożeniu.",
+        "criteria": {
+          "responsibility": true,
+          "task": true,
+          "effect": true,
+          "boundary": false
+        }
+      },
+      "submittedAt": "2026-11-03T14:40:00.000Z"
+    },
+    {
+      "id": "application-seed-3",
+      "candidateId": "candidate-joanna",
+      "answer": "Interesuje mnie praca nad wyszukiwaniem i rekomendacjami z AI.",
+      "ownWork": {
+        "text": "Odpowiadałam za nową wyszukiwarkę semantyczną w katalogu produktów klienta. Przygotowałam zestaw 120 zapytań testowych i porównałam dwa podejścia do wyszukiwania. Wersja jest gotowa, ale nie sprawdzaliśmy jeszcze, jak korzystają z niej klienci.",
+        "attachments": []
+      },
+      "brief": {
+        "project": "Wyszukiwarka semantyczna w katalogu produktów.",
+        "ownPart": "Odpowiadałam za nową wyszukiwarkę semantyczną w katalogu produktów klienta. Przygotowałam zestaw 120 zapytań testowych i porównałam dwa podejścia do wyszukiwania.",
+        "effect": "Brak: rozwiązanie nie zostało jeszcze sprawdzone w użyciu.",
+        "missing": "Brak efektu w użyciu i granicy roli (kto zbudował wyszukiwarkę).",
+        "criteria": {
+          "responsibility": true,
+          "task": true,
+          "effect": false,
+          "boundary": false
+        }
+      },
+      "submittedAt": "2026-11-04T09:05:00.000Z"
+    },
+    {
+      "id": "application-seed-4",
+      "candidateId": "candidate-kamil",
+      "answer": "Mam doświadczenie we wprowadzaniu AI w organizacji i pracy z ludźmi przy zmianie.",
+      "ownWork": {
+        "text": "Przygotowałem demo chatbota odpowiadającego na pytania o procedury dla zarządu. Pokazałem, jak chatbot wyszukuje odpowiedzi w 60 dokumentach procedur.",
+        "attachments": [
+          {
+            "kind": "audio",
+            "name": "Notatka głosowa o demo (2 min)",
+            "url": ""
+          }
+        ]
+      },
+      "brief": {
+        "project": "Demo chatbota do procedur dla zarządu.",
+        "ownPart": "Przygotowałem demo chatbota odpowiadającego na pytania o procedury dla zarządu. Pokazałem, jak chatbot wyszukuje odpowiedzi w 60 dokumentach procedur.",
+        "effect": "Brak: demo, bez wdrożenia do pracy.",
+        "missing": "Opis dotyczy demo, nie własnej odpowiedzialności za wynik; brak efektu w użyciu i granicy roli.",
+        "criteria": {
+          "responsibility": false,
+          "task": true,
+          "effect": false,
+          "boundary": false
+        }
+      },
+      "submittedAt": "2026-11-04T11:30:00.000Z"
+    },
+    {
+      "id": "application-seed-5",
+      "candidateId": "candidate-agata",
+      "answer": "Chcę przejść z roli trenerskiej do pracy produktowej przy AI.",
+      "ownWork": {
+        "text": "Prowadziłam warsztaty i przygotowałam materiały szkoleniowe do asystenta sprzedaży. Model i wdrożenie przygotował zespół danych, a ja odpowiadałam tylko za szkolenia.",
+        "attachments": [
+          {
+            "kind": "link",
+            "name": "Program warsztatów",
+            "url": "https://example.com/warsztaty-agata"
+          }
+        ]
+      },
+      "brief": {
+        "project": "Szkolenia do asystenta sprzedaży.",
+        "ownPart": "Prowadziłam warsztaty i przygotowałam materiały szkoleniowe do asystenta sprzedaży. Model i wdrożenie przygotował zespół danych, a ja odpowiadałam tylko za szkolenia.",
+        "effect": "Brak informacji o efekcie w użyciu.",
+        "missing": "Opis dotyczy czynności pobocznej (warsztaty, materiały); brak konkretnego zadania i efektu.",
+        "criteria": {
+          "responsibility": false,
+          "task": false,
+          "effect": false,
+          "boundary": true
+        }
+      },
+      "submittedAt": "2026-11-05T08:20:00.000Z"
+    },
+    {
+      "id": "application-seed-6",
+      "candidateId": "candidate-bartosz",
+      "answer": "Jestem doświadczonym product managerem z pasją do AI. Szybko się uczę, dobrze pracuję w zespole i chętnie rozwinę Wasz produkt.",
+      "ownWork": {
+        "text": "",
+        "attachments": []
+      },
+      "brief": {
+        "project": "",
+        "ownPart": "",
+        "effect": "",
+        "missing": "Kandydat nie opisał, co zrobił sam, i nie dodał materiałów.",
+        "criteria": {
+          "responsibility": false,
+          "task": false,
+          "effect": false,
+          "boundary": false
+        }
+      },
+      "submittedAt": "2026-11-05T16:45:00.000Z"
+    }
+  ]
+}
