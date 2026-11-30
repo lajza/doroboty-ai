@@ -1,0 +1,136 @@
+/* Host extension: floating bug report, pick mode and crash screen. Reuses ink contour, paper/white and pink roles. */
+#root {
+  /* Room below the last content so the floating control never covers it. */
+  padding-bottom: 72px;
+}
+.bug-report-trigger {
+  position: fixed;
+  z-index: 40;
+  right: 16px;
+  bottom: max(16px, env(safe-area-inset-bottom));
+  border-radius: 999px;
+}
+.bug-report-picking,
+.bug-report-picking * {
+  cursor: crosshair !important;
+}
+.bug-report-highlight {
+  position: fixed;
+  z-index: 60;
+  pointer-events: none;
+  outline: 3px solid var(--gui-color-1);
+  outline-offset: 2px;
+  border-radius: 4px;
+  background: color-mix(in srgb, var(--gui-color-1) 18%, transparent);
+}
+.bug-report-bar {
+  position: fixed;
+  z-index: 70;
+  right: 16px;
+  bottom: max(16px, env(safe-area-inset-bottom));
+  left: 16px;
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: 10px 16px;
+  max-width: 560px;
+  margin-left: auto;
+  padding: 12px 16px;
+  border: 1px solid var(--gui-text);
+  border-radius: 18px;
+  background: white;
+  font-size: 14px;
+  line-height: 1.5;
+}
+.bug-report-bar,
+.bug-report-bar * {
+  cursor: auto !important;
+}
+.bug-report-bar button {
+  cursor: pointer !important;
+}
+.bug-report-bar > div {
+  display: flex;
+  gap: 8px;
+}
+.bug-report-dialog.bug-report-dialog {
+  max-width: min(520px, calc(100% - 2rem));
+  max-height: calc(100dvh - 2rem);
+  overflow-y: auto;
+  border: 1px solid var(--gui-text);
+  box-shadow: none;
+  background: white;
+}
+.bug-report-title {
+  font-family: var(--gui-font-brand);
+  font-size: 30px;
+  line-height: 1.15;
+  font-weight: 400;
+  padding-right: 40px;
+}
+.bug-report-marked {
+  display: grid;
+  gap: 4px;
+  padding: 12px 14px;
+  border: 1px solid #d8d5d1;
+  border-radius: 10px;
+  background: var(--gui-surface);
+}
+.bug-report-marked p {
+  overflow-wrap: anywhere;
+}
+.bug-report-marked button {
+  justify-self: start;
+  margin-left: -10px;
+}
+.bug-report-label {
+  font-size: 13px;
+  font-weight: 600;
+}
+.bug-report-help {
+  color: var(--gui-text-muted);
+  font-size: 13px;
+  line-height: 1.5;
+}
+.bug-report-help:empty {
+  display: none;
+}
+.bug-report-details summary {
+  cursor: pointer;
+  font-size: 13px;
+  font-weight: 600;
+}
+.bug-report-details pre {
+  margin-top: 8px;
+  white-space: pre-wrap;
+  overflow-wrap: anywhere;
+  font-family: inherit;
+  font-size: 12px;
+  line-height: 1.5;
+  color: var(--gui-text-muted);
+}
+.bug-report-actions,
+.crash-actions {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 10px;
+}
+.bug-report-actions a[aria-disabled="true"] {
+  cursor: not-allowed;
+  background: var(--gui-control-disabled);
+  color: var(--gui-neutral-6);
+}
+.crash-screen {
+  display: grid;
+  gap: 20px;
+  max-width: 640px;
+  margin: 15vh auto 0;
+  padding: 0 16px;
+}
+.crash-screen h1 {
+  font-family: var(--gui-font-brand);
+  font-size: 47px;
+  line-height: 1.06;
+  font-weight: 400;
+}

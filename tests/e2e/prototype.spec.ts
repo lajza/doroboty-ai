@@ -371,7 +371,9 @@ for (const width of [1440, 375]) {
     const form = page.locator("main form");
     const answer = page.getByLabel("Dlaczego pasujesz do tej roli?");
     await expect(answer).toHaveValue(draft.answer);
-    await expect(form.getByRole("textbox")).toHaveCount(1);
+    // Answer plus the optional own-work text and link inputs; no legacy notes or AI fields.
+    await expect(form.getByRole("textbox")).toHaveCount(3);
+    await expect(page.getByLabel("Twoja część pracy w jednym projekcie")).toHaveValue("");
     await expect(page.getByLabel("Twoje notatki do aplikacji (opcjonalnie)")).toHaveCount(0);
     await expect(page.getByRole("button", { name: "Przygotuj propozycję z AI" })).toHaveCount(0);
     await expect(page.getByRole("button", { name: "Użyj propozycji" })).toHaveCount(0);
@@ -390,17 +392,27 @@ for (const width of [1440, 375]) {
       ),
     ).toBe(true);
     await answer.focus();
-    await page.keyboard.press("Tab");
-    await expect(page.getByRole("checkbox")).toBeFocused();
+    // The optional own-work field follows the answer in keyboard order, before consent.
+    for (const control of [
+      page.getByLabel("Twoja część pracy w jednym projekcie"),
+      page.getByLabel("Link (portfolio, repozytorium, case study, Loom)"),
+      page.getByRole("button", { name: "Dodaj link", exact: true }),
+      page.getByLabel("Dodaj: zrzut ekranu"),
+      page.getByLabel("Dodaj: notatka głosowa"),
+      page.getByLabel("Dodaj: nagranie"),
+      page.getByRole("checkbox"),
+    ]) {
+      await page.keyboard.press("Tab");
+      await expect(control).toBeFocused();
+    }
     await page.keyboard.press("Tab");
     await expect(page.getByRole("button", { name: "Wyślij aplikację", exact: true })).toBeFocused();
     await page.keyboard.press("Tab");
     await expect(page.getByRole("button", { name: "Zapisz szkic", exact: true })).toBeFocused();
     const editedAnswer = "Moja poprawiona odpowiedź opisuje doświadczenie potrzebne w tej roli.";
     await answer.fill(editedAnswer);
-    await page.keyboard.press("Tab");
-    await page.keyboard.press("Tab");
-    await page.keyboard.press("Tab");
+    // Keyboard order is asserted above; activate the save button directly.
+    await page.getByRole("button", { name: "Zapisz szkic", exact: true }).focus();
     await page.keyboard.press("Enter");
     await expect(page.getByRole("status")).toHaveText("Szkic został zapisany.");
     expect(
@@ -408,7 +420,7 @@ for (const width of [1440, 375]) {
         (key) => JSON.parse(localStorage.getItem(key)!).drafts.at(-1),
         STORAGE_KEY,
       ),
-    ).toEqual({ ...draft, answer: editedAnswer });
+    ).toEqual({ ...draft, answer: editedAnswer, ownWork: { text: "", attachments: [] } });
     await page.reload();
     await expect(answer).toHaveValue(editedAnswer);
     expect(await page.evaluate(() => document.documentElement.scrollWidth <= innerWidth)).toBe(
@@ -418,8 +430,7 @@ for (const width of [1440, 375]) {
       path: `artifacts/application-simplified-${width}.png`,
       fullPage: true,
     });
-    await answer.focus();
-    await page.keyboard.press("Tab");
+    await page.getByRole("checkbox").focus();
     await page.keyboard.press("Space");
     await page.keyboard.press("Tab");
     await page.keyboard.press("Enter");
@@ -691,9 +702,8 @@ test("process sheet keeps notes across keyboard tabs and saves stage history wit
   await choose(page, "Karolina Wiśniewska");
   await page.goto("/#/app/kandydaci/application-example");
   const note = page.getByLabel("Notatka rekrutacyjna (widoczna pracodawcy)");
-  await expect(
-    page.locator(".record-meta").getByText("Match Score: 72%", { exact: true }),
-  ).toBeVisible();
+  // Employers see the own-work brief instead of Match Score.
+  await expect(page.locator(".record-meta")).not.toContainText("Match Score");
   await expect(page.getByText("Wynik przykładowy", { exact: true })).toHaveCount(0);
   await expect(page.locator("iframe[title='Podgląd CV (PDF)']")).toHaveCount(0);
   await expect(page.getByRole("link", { name: "Pobierz CV (PDF)", exact: true })).toHaveCount(0);
@@ -702,6 +712,8 @@ test("process sheet keeps notes across keyboard tabs and saves stage history wit
   const answer = page.getByRole("tab", { name: "Odpowiedź", exact: true });
   const cv = page.getByRole("tab", { name: "CV", exact: true });
   await answer.focus();
+  await page.keyboard.press("ArrowRight");
+  await expect(page.getByRole("tab", { name: "Własna praca", exact: true })).toBeFocused();
   await page.keyboard.press("ArrowRight");
   await expect(cv).toBeFocused();
   await expect(cv).toHaveAttribute("aria-selected", "true");
@@ -929,6 +941,8 @@ test("candidate record shares snapshot tabs while excluding employer notes and m
   await expect(page.getByRole("textbox")).toHaveCount(0);
   await expect(page.getByRole("link", { name: "Pobierz CV (PDF)", exact: true })).toHaveCount(0);
   await page.getByRole("tab", { name: "Odpowiedź", exact: true }).focus();
+  await page.keyboard.press("ArrowRight");
+  await expect(page.getByRole("tab", { name: "Własna praca", exact: true })).toBeFocused();
   await page.keyboard.press("ArrowRight");
   await expect(page.getByRole("tab", { name: "CV", exact: true })).toBeFocused();
   await expect(page.locator("iframe[title='Podgląd CV (PDF)']")).toHaveAttribute(

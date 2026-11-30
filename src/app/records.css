@@ -298,6 +298,13 @@
   .record-sheet {
     padding: 16px;
   }
+  /* Three record tabs (answer, own work, CV) must fit at 320px without clipping. */
+  .record-tabs {
+    gap: 4px;
+  }
+  .record-tabs .record-tab {
+    padding-inline: 8px;
+  }
   .record-sheet h2 {
     font-size: 28px;
   }
