@@ -22,7 +22,7 @@ import {
   contractLabels,
 } from "@/features/jobs/presentation";
 import type { JobWithCompany } from "@/features/jobs/types";
-import { usePrototype } from "./store";
+import { capturePosthog, usePrototype } from "./store";
 import { currentPerson, publishedJobs } from "./model";
 import { NotFound } from "./shell";
 import { cn } from "@/lib/utils";
@@ -146,6 +146,10 @@ export function JobsPage() {
       if (value) next.set(key, value);
       else next.delete(key);
     }
+    capturePosthog("job_search_submitted", {
+      has_location: Boolean(data.get("location")),
+      has_query: Boolean(data.get("query")),
+    });
     setParams(next);
   }
   const locations = [...new Set(all.flatMap((x) => x.locations))];
@@ -430,7 +434,14 @@ export function JobPage() {
                     variant="outline"
                     aria-label="Zapisz ofertę"
                     aria-pressed={saved}
-                    onClick={() => run({ type: "toggle_saved", jobId: job.id })}
+                    onClick={() => {
+                      if (run({ type: "toggle_saved", jobId: job.id }) && !saved) {
+                        capturePosthog("job_saved", {
+                          job_category: job.category,
+                          job_id: job.id,
+                        });
+                      }
+                    }}
                   >
                     <Bookmark className={cn(saved && "fill-current")} />
                     Zapisz ofertę
