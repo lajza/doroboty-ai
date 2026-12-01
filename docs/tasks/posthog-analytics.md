@@ -27,11 +27,15 @@ AIPH3 stage 4 (docs/source/aiph3-program.md) requires working product analytics 
 
 ## Acceptance criteria
 
-- [ ] `./scripts/verify` passes on Node 24 without the key.
-- [ ] Build with a key: PostHog requests go to eu.i.posthog.com; click on "Zobacz oferty" visible in PostHog Activity.
+- [x] `./scripts/verify` passes on Node 24 without the key.
+- [x] Build with a key: PostHog requests go through the same-origin proxy `/r/*` (ad blockers dropped direct requests to eu.i.posthog.com); click on "Zobacz oferty" visible in PostHog Activity.
 - [ ] Replay shows masked inputs and masked answer/own-work text.
-- [ ] FEATURES.md SYS-03 and docs/release.md updated.
+- [x] FEATURES.md SYS-03 and docs/release.md updated.
 
 ## Merge with PostHog wizard PR #1 (2026-12-01)
 
 The PostHog wizard merged a parallel setup to `main`. Kept: its named events, now sent through `capturePosthog` in `src/lib/analytics.ts`; properties are categories, IDs and counts only. Dropped: second `posthog.init` (`VITE_PUBLIC_POSTHOG_*`), `posthog.identify` with fixture person IDs (every tester playing the same persona would share one profile), the dev-mode throw without a key, the "Zmień osobę" reset, PostHog logs and `PostHogErrorBoundary` (the app's own boundary catches first; it now calls `captureCrash`).
+
+## Verified in production (2026-12-01)
+
+Click on "Zobacz oferty" arrived as `$autocapture` followed by `$pageview` `/#/oferty`; one session recording (39 s, 1 click). Not yet checked by eye: masking of inputs and answer/own-work text inside a replay.
