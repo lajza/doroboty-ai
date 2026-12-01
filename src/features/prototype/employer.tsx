@@ -13,6 +13,7 @@ import {
   contractLabels,
 } from "@/features/jobs/presentation";
 import { currentPerson, jobSchema } from "./model";
+import { capturePosthog } from "@/lib/analytics";
 import { usePrototype } from "./store";
 import { Field } from "./workspace";
 import { Empty, NotFound, PageTitle } from "./shell";
@@ -133,7 +134,14 @@ export function EmployerJobEditor() {
       );
       return;
     }
-    if (run({ type: "publish", job: parsed.data })) navigate("/app/oferty");
+    if (run({ type: "publish", job: parsed.data })) {
+      capturePosthog("job_published", {
+        job_category: parsed.data.category,
+        job_id: parsed.data.id,
+        remote_status: parsed.data.remoteStatus,
+      });
+      navigate("/app/oferty");
+    }
   }
   return (
     <>
@@ -171,6 +179,7 @@ export function EmployerJobEditor() {
                 `${title}\n\nO roli\n${source.trim().slice(0, 10000)}\n\nJak pracujemy\nŁączymy potrzeby użytkowników, odpowiedzialne wykorzystanie AI i mierzalne efekty.\n\nProces rekrutacji\nPrześlij aplikację i opowiedz o projekcie, w którym Twoje decyzje wpłynęły na wynik.`,
               );
               setApproved(false);
+              capturePosthog("job_description_generated", { is_existing_job: Boolean(existing) });
             }}
           >
             Przygotuj opis z AI
@@ -286,8 +295,10 @@ export function CompanyEditor() {
         name: String(data.get("name")),
         description: String(data.get("description")),
       })
-    )
+    ) {
+      capturePosthog("company_profile_saved");
       setMessage("Dane firmy zostały zapisane.");
+    }
   }
   return (
     <>

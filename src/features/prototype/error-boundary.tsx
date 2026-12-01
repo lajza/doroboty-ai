@@ -2,6 +2,7 @@ import { Component, type ErrorInfo, type ReactNode } from "react";
 import { buttonVariants } from "@/components/ui/button";
 import { bugReportEmail, environmentDetails, mailtoHref } from "./bug-report-model";
 import { STORAGE_KEY } from "./storage";
+import { captureCrash } from "@/lib/analytics";
 
 /** Replaces a blank page after a render crash with recovery actions. Works without router/store. */
 export class ErrorBoundary extends Component<{ children: ReactNode }, { error: Error | null }> {
@@ -14,6 +15,7 @@ export class ErrorBoundary extends Component<{ children: ReactNode }, { error: E
   componentDidCatch(error: Error, info: ErrorInfo) {
     // Message and component stack only; no stored scenario text.
     console.error("Prototype crashed:", error.message, info.componentStack);
+    captureCrash(error);
   }
 
   render() {

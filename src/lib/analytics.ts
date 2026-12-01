@@ -20,6 +20,8 @@ export function initAnalytics(): void {
     capture_pageview: { path: true, hash: true },
     capture_pageleave: true,
     autocapture: true,
+    // Uncaught errors and promise rejections; render crashes go through captureCrash.
+    capture_exceptions: true,
     // Anonymous visitors only; the ID lives in localStorage, never in a cookie.
     persistence: "localStorage",
     person_profiles: "identified_only",
@@ -31,4 +33,17 @@ export function initAnalytics(): void {
     },
   });
   posthog.register({ app_version: __APP_VERSION__ });
+}
+
+/** Named product event. Properties must never contain text a user typed. */
+export function capturePosthog(
+  event: string,
+  properties?: Record<string, boolean | number | string>,
+): void {
+  if (analyticsKey) posthog.capture(event, properties);
+}
+
+/** Render crash caught by the app's error boundary (message and stack only). */
+export function captureCrash(error: Error): void {
+  if (analyticsKey) posthog.captureException(error);
 }

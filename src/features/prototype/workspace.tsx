@@ -9,6 +9,7 @@ import { Textarea } from "@/components/ui/textarea";
 import { Checkbox } from "@/components/ui/checkbox";
 import { JobCard } from "@/features/jobs/job-card";
 import { ApplicationOfferPreview } from "@/features/jobs/application-offer-preview";
+import { capturePosthog } from "@/lib/analytics";
 import { usePrototype } from "./store";
 import {
   currentPerson,
@@ -60,7 +61,13 @@ export function PersonPicker() {
             <Button
               variant="outline"
               onClick={() => {
-                run({ type: "select_person", id: person.id });
+                if (run({ type: "select_person", id: person.id })) {
+                  const entryPoint = safeNext ? "application" : (audience ?? "direct");
+                  capturePosthog("persona_selected", {
+                    entry_point: entryPoint,
+                    role: person.role,
+                  });
+                }
                 navigate(
                   person.role === "candidate"
                     ? (safeNext ?? "/app")
@@ -166,8 +173,10 @@ export function ProfilePage({ preview = false }: { preview?: boolean }) {
           location: String(data.get("location")),
         },
       })
-    )
+    ) {
+      capturePosthog("profile_saved");
       setMessage("Profil został zapisany.");
+    }
   }
   return (
     <>
@@ -293,6 +302,11 @@ export function ApplyPage() {
       return;
     }
     if (run({ type: "submit", jobId: job!.id, notes, generated, answer, ownWork, consent })) {
+      capturePosthog("application_submitted", {
+        attachment_count: ownWork.attachments.length,
+        job_category: job!.category,
+        job_id: job!.id,
+      });
       submittedOnce.current = true;
       setSubmitted(true);
       if (!window.matchMedia("(prefers-reduced-motion: reduce)").matches) {
@@ -406,8 +420,10 @@ export function ApplyPage() {
                 disabled={submitted}
                 variant="outline"
                 onClick={() => {
-                  if (run({ type: "draft", jobId: job.id, notes, generated, answer, ownWork }))
+                  if (run({ type: "draft", jobId: job.id, notes, generated, answer, ownWork })) {
+                    capturePosthog("application_draft_saved", { job_id: job.id });
                     setMessage("Szkic został zapisany.");
+                  }
                 }}
               >
                 Zapisz szkic

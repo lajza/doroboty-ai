@@ -1,7 +1,7 @@
 import { useState, type ChangeEvent } from "react";
 import { Button } from "@/components/ui/button";
 import { ConfirmDialog } from "@/components/confirm-dialog";
-import { analyticsKey } from "@/lib/analytics";
+import { analyticsKey, capturePosthog } from "@/lib/analytics";
 import { usePrototype } from "./store";
 import { serializeState, MAX_IMPORT_BYTES } from "./storage";
 import { PageTitle } from "./shell";
@@ -41,8 +41,10 @@ export function SettingsPage() {
   function confirm() {
     if (pending === "reset") {
       reset();
+      capturePosthog("scenario_reset");
       setMessage("Przywrócono scenariusz początkowy.");
     } else if (importState(raw)) {
+      capturePosthog("scenario_data_imported");
       setMessage("Dane zostały zaimportowane.");
     }
     setPending(null);
@@ -59,7 +61,10 @@ export function SettingsPage() {
         <div className="flex flex-wrap gap-3">
           <Button
             variant="outline"
-            onClick={() => downloadText("doroboty-scenariusz.json", serializeState(state))}
+            onClick={() => {
+              downloadText("doroboty-scenariusz.json", serializeState(state));
+              capturePosthog("scenario_data_exported");
+            }}
           >
             Eksportuj dane
           </Button>
