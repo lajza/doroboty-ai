@@ -8,7 +8,7 @@ Static hosting for AIPH3 course participants: open link, synthetic data only, no
 - `vercel.json`: `npm ci`, `npm run build`, output `dist/`. Hash routes need no rewrites.
 - Node.js: `package.json` `engines` (`>=24 <27`) overrides the project setting. Check the Node version in the first build log; if it is not 24.x, decide whether to pin `engines` or accept it.
 - Environment variable `VITE_BUG_REPORT_EMAIL` (Production and Preview): recipient of bug reports. It is read at build time and becomes visible in the page source. A change applies only after a redeploy.
-- Environment variable `VITE_POSTHOG_KEY` (Production only): PostHog Cloud EU project key (`phc_...`). Without it analytics and session replay stay off. Public by design; it becomes visible in the page source. In the PostHog project keep autocapture and session replay enabled.
+- Environment variable `VITE_POSTHOG_KEY` (Production only): PostHog Cloud EU project key (`phc_...`). Without it analytics and session replay stay off. Public by design; it becomes visible in the page source. In the PostHog project keep autocapture and session replay enabled. Events go through the same-origin proxy `/r/*` (rewrites in `vercel.json` to PostHog EU), so ad blockers do not drop them.
 - Production branch: `main`.
 
 ## Smoke test after each production deployment (5 minutes, phone and desktop)

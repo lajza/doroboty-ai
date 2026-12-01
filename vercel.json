@@ -3,5 +3,13 @@
   "framework": "vite",
   "installCommand": "npm ci",
   "buildCommand": "npm run build",
-  "outputDirectory": "dist"
+  "outputDirectory": "dist",
+  "rewrites": [
+    {
+      "source": "/r/static/:path*",
+      "destination": "https://eu-assets.i.posthog.com/static/:path*"
+    },
+    { "source": "/r/array/:path*", "destination": "https://eu-assets.i.posthog.com/array/:path*" },
+    { "source": "/r/:path*", "destination": "https://eu.i.posthog.com/:path*" }
+  ]
 }

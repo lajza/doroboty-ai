@@ -14,7 +14,8 @@ export const analyticsKey: string = (import.meta.env.VITE_POSTHOG_KEY ?? "").tri
 export function initAnalytics(): void {
   if (!analyticsKey) return;
   posthog.init(analyticsKey, {
-    api_host: "https://eu.i.posthog.com",
+    // Same-origin proxy (vercel.json rewrites /r/*) so ad blockers do not drop events and replays.
+    api_host: "/r",
     ui_host: "https://eu.posthog.com",
     // Hash routes (/#/app/...): count a pageview whenever the hash changes.
     capture_pageview: { path: true, hash: true },
