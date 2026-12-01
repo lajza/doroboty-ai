@@ -9,7 +9,8 @@ import { Textarea } from "@/components/ui/textarea";
 import { Checkbox } from "@/components/ui/checkbox";
 import { JobCard } from "@/features/jobs/job-card";
 import { ApplicationOfferPreview } from "@/features/jobs/application-offer-preview";
-import { usePrototype } from "./store";
+import { prototypeLogger } from "@/lib/posthog-logs";
+import { capturePosthog, usePrototype } from "./store";
 import {
   currentPerson,
   emptyOwnWork,
@@ -60,7 +61,18 @@ export function PersonPicker() {
             <Button
               variant="outline"
               onClick={() => {
-                run({ type: "select_person", id: person.id });
+                if (run({ type: "select_person", id: person.id })) {
+                  const entryPoint = safeNext ? "application" : (audience ?? "direct");
+                  capturePosthog("persona_selected", {
+                    entry_point: entryPoint,
+                    role: person.role,
+                  });
+                  prototypeLogger.info("prototype persona selected", {
+                    event: "persona_selected",
+                    entry_point: entryPoint,
+                    role: person.role,
+                  });
+                }
                 navigate(
                   person.role === "candidate"
                     ? (safeNext ?? "/app")
@@ -85,7 +97,7 @@ export function RequireRole({
   role?: "candidate" | "employer" | "operator";
   children: ReactNode;
 }) {
-  const { state } = usePrototype();
+  const { state, run } = usePrototype();
   const person = currentPerson(state);
   if (!person) return <PersonPicker />;
   if (role && person.role !== role)
@@ -96,7 +108,11 @@ export function RequireRole({
           {role === "candidate" ? "kandydata" : role === "employer" ? "pracodawcy" : "prowadzącego"}
           .
         </p>
-        <Link className={buttonVariants({ variant: "outline" })} to="/auth/sign-in">
+        <Link
+          className={buttonVariants({ variant: "outline" })}
+          to="/auth/sign-in"
+          onClick={() => run({ type: "select_person", id: null })}
+        >
           Zmień osobę
         </Link>
       </Empty>
@@ -166,8 +182,10 @@ export function ProfilePage({ preview = false }: { preview?: boolean }) {
           location: String(data.get("location")),
         },
       })
-    )
+    ) {
+      capturePosthog("profile_saved");
       setMessage("Profil został zapisany.");
+    }
   }
   return (
     <>
@@ -293,6 +311,16 @@ export function ApplyPage() {
       return;
     }
     if (run({ type: "submit", jobId: job!.id, notes, generated, answer, ownWork, consent })) {
+      capturePosthog("application_submitted", {
+        attachment_count: ownWork.attachments.length,
+        job_category: job!.category,
+        job_id: job!.id,
+      });
+      prototypeLogger.info("candidate application submitted", {
+        event: "application_submitted",
+        attachment_count: ownWork.attachments.length,
+        job_category: job!.category,
+      });
       submittedOnce.current = true;
       setSubmitted(true);
       if (!window.matchMedia("(prefers-reduced-motion: reduce)").matches) {
@@ -406,8 +434,10 @@ export function ApplyPage() {
                 disabled={submitted}
                 variant="outline"
                 onClick={() => {
-                  if (run({ type: "draft", jobId: job.id, notes, generated, answer, ownWork }))
+                  if (run({ type: "draft", jobId: job.id, notes, generated, answer, ownWork })) {
+                    capturePosthog("application_draft_saved", { job_id: job.id });
                     setMessage("Szkic został zapisany.");
+                  }
                 }}
               >
                 Zapisz szkic
