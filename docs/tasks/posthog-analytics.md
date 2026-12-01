@@ -39,3 +39,5 @@ The PostHog wizard merged a parallel setup to `main`. Kept: its named events, no
 ## Verified in production (2026-12-01)
 
 Click on "Zobacz oferty" arrived as `$autocapture` followed by `$pageview` `/#/oferty`; one session recording (39 s, 1 click). Not yet checked by eye: masking of inputs and answer/own-work text inside a replay.
+
+Error tracking: project setting `autocapture_exceptions_opt_in` turned on (2026-12-01). A deliberate uncaught test error in production arrived as `$exception` at 22:13 Warsaw time. The PostHog error-tracking wizard was not used; code already had `capture_exceptions` and `captureCrash`.
