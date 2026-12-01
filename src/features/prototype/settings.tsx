@@ -1,6 +1,7 @@
 import { useState, type ChangeEvent } from "react";
 import { Button } from "@/components/ui/button";
 import { ConfirmDialog } from "@/components/confirm-dialog";
+import { analyticsKey } from "@/lib/analytics";
 import { usePrototype } from "./store";
 import { serializeState, MAX_IMPORT_BYTES } from "./storage";
 import { PageTitle } from "./shell";
@@ -123,11 +124,27 @@ export function PrivacyPage() {
           Ta wersja służy do ćwiczeń i testów interfejsu. Nie wpisuj prawdziwych danych osobowych
           ani poufnych informacji.
         </p>
-        <p>
-          Profile, aplikacje i ustawienia pozostają w pamięci tej przeglądarki. Aplikacja nie wysyła
-          ich do bazy, dostawcy AI ani systemu analitycznego. Plik eksportu zawiera cały lokalny
-          scenariusz, w tym notatki.
-        </p>
+        {analyticsKey ? (
+          <>
+            <p>
+              Profile, aplikacje i ustawienia pozostają w pamięci tej przeglądarki. Aplikacja nie
+              wysyła ich do bazy ani dostawcy AI. Plik eksportu zawiera cały lokalny scenariusz, w
+              tym notatki.
+            </p>
+            <p>
+              Żeby sprawdzić, jak ludzie korzystają z prototypu, używamy PostHog z serwerami w UE.
+              Zapisujemy odwiedzone ekrany, kliknięcia i nagrania sesji. Treść pól formularzy,
+              odpowiedzi kandydata i opis własnej pracy są w nagraniach zamaskowane. Nie używamy
+              ciasteczek: anonimowy identyfikator przeglądarki leży w jej pamięci lokalnej.
+            </p>
+          </>
+        ) : (
+          <p>
+            Profile, aplikacje i ustawienia pozostają w pamięci tej przeglądarki. Aplikacja nie
+            wysyła ich do bazy, dostawcy AI ani systemu analitycznego. Plik eksportu zawiera cały
+            lokalny scenariusz, w tym notatki.
+          </p>
+        )}
         <p>
           Możesz usunąć zmiany przyciskiem „Resetuj scenariusz” w ustawieniach lub wyczyścić dane
           witryny w przeglądarce. Hosting może prowadzić własne logi dostępu.

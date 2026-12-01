@@ -2,6 +2,7 @@ import type { ReactNode, Ref } from "react";
 import { BackLink } from "@/components/back-link";
 import { ProcessTimeline } from "@/components/process-timeline";
 import { RecordSheet } from "@/components/record-sheet";
+import { PRIVATE } from "@/lib/analytics";
 import { CvAttachment } from "./cv-attachment";
 import { MatchScore } from "./match-score";
 import { AttachmentList, BriefSummary } from "./own-work";
@@ -84,7 +85,7 @@ export function ApplicationRecord({
               content: (
                 <>
                   <h3>Przesłana aplikacja</h3>
-                  <p>{application.answer}</p>
+                  <p className={PRIVATE}>{application.answer}</p>
                 </>
               ),
             },
@@ -95,7 +96,7 @@ export function ApplicationRecord({
                 <>
                   <h3>Co kandydat zrobił sam</h3>
                   {application.ownWork.text ? (
-                    <p>{application.ownWork.text}</p>
+                    <p className={PRIVATE}>{application.ownWork.text}</p>
                   ) : (
                     <p className="record-caption">Kandydat nie wypełnił tego pola.</p>
                   )}

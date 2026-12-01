@@ -3,6 +3,7 @@ import { FileImage, Link2, Mic, Video, X } from "lucide-react";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
 import { Textarea } from "@/components/ui/textarea";
+import { PRIVATE } from "@/lib/analytics";
 import {
   MAX_OWN_WORK_ATTACHMENTS,
   briefCriteria,
@@ -169,7 +170,7 @@ export function AttachmentList({
   onRemove?: (index: number) => void;
 }) {
   return (
-    <ul className="own-work-attachments" aria-label="Dodane materiały">
+    <ul className={`own-work-attachments ${PRIVATE}`} aria-label="Dodane materiały">
       {attachments.map((item, index) => {
         const Icon = kindIcons[item.kind];
         return (
@@ -219,12 +220,14 @@ export function CriteriaList({ brief, questions }: { brief: Brief; questions?: b
   );
 }
 
+const ownPartLabel = "Co zrobił(a) sam(a)";
+
 export function BriefSummary({ brief, questions }: { brief: Brief | null; questions?: boolean }) {
   if (!brief)
     return <p className="record-caption">Brief niedostępny dla tej aplikacji w scenariuszu.</p>;
   const rows = [
     ["Projekt", brief.project],
-    ["Co zrobił(a) sam(a)", brief.ownPart ? `„${brief.ownPart}”` : ""],
+    [ownPartLabel, brief.ownPart ? `„${brief.ownPart}”` : ""],
     ["Efekt", brief.effect],
     ["Czego brakuje", brief.missing],
   ].filter(([, v]) => v);
@@ -234,7 +237,7 @@ export function BriefSummary({ brief, questions }: { brief: Brief | null; questi
         {rows.map(([label, value]) => (
           <div key={label}>
             <dt>{label}</dt>
-            <dd>{value}</dd>
+            <dd className={label === ownPartLabel ? PRIVATE : undefined}>{value}</dd>
           </div>
         ))}
       </dl>

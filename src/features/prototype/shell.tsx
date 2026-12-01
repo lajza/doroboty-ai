@@ -18,6 +18,7 @@ import { BrandMark } from "@/features/public/brand-mark";
 import { Button, buttonVariants } from "@/components/ui/button";
 import { currentPerson } from "./model";
 import { usePrototype } from "./store";
+import { analyticsKey } from "@/lib/analytics";
 import { cn } from "@/lib/utils";
 const navigation = [
   { to: "/oferty", label: "Oferty" },
@@ -306,6 +307,14 @@ export function Shell() {
             <div className="px-5 py-4 text-xs text-muted-foreground shadow-[var(--gui-divider-top-shadow)] lg:px-8">
               <div className="mx-auto max-w-[1360px]">
                 © {new Date().getFullYear()} DoRoboty.ai — od Superhero.tech
+                {analyticsKey && (
+                  <p className="mt-2">
+                    Zbieramy anonimowe statystyki i nagrania sesji, bez treści wpisywanej w pola.{" "}
+                    <Link className="underline" to="/polityka-prywatnosci">
+                      Szczegóły
+                    </Link>
+                  </p>
+                )}
               </div>
             </div>
           </footer>
