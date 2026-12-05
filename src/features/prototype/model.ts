@@ -43,8 +43,11 @@ const briefSchema = z.object({
   ownPart: text,
   effect: text,
   missing: text,
-  /** Simulated AI summary of the candidate's own work, shown from the clear-role badge. */
-  aiSummary: text.default(""),
+  /** Simulated AI summaries of the attached materials (not of the candidate's text), shown from the clear-role badge. */
+  materialsSummary: z
+    .array(z.object({ kind: z.enum(attachmentKinds), name: shortText, summary: text }))
+    .max(MAX_OWN_WORK_ATTACHMENTS)
+    .default([]),
   criteria: z.object({
     responsibility: z.boolean(),
     task: z.boolean(),
@@ -449,7 +452,7 @@ export function scenarioBrief(person: Person, ownWork: OwnWork): Brief | null {
       ownPart: "",
       effect: "",
       missing: "Kandydat nie opisał, co zrobił sam, i nie dodał materiałów.",
-      aiSummary: "",
+      materialsSummary: [],
       criteria: { responsibility: false, task: false, effect: false, boundary: false },
     };
   if (!person.exampleBrief) return null;

@@ -34,3 +34,7 @@ Decision by Filip (2026-12-05): a new AI summary in the popover, in addition to 
 - `src/features/prototype/model.ts`, `own-work.tsx`, `workspace.tsx`
 - `src/features/prototype/data/own-work-seeds.json`, `people.json`
 - `src/app/records.css`, `FEATURES.md`
+
+## Revision 2026-12-05: summarise materials, not the description
+
+Filip saw that the first popover restated the brief already visible on the card. Decision: the popover summarises what is inside the attached materials (screenshot, recording, voice note, link), one entry per material, which the card does not show. `aiSummary` became `materialsSummary` (kind, name, summary; default `[]`). Seeded Ewa and Piotr have entries aligned with their attachments; Anna's prepared brief has none, because the prototype stores only names of files she adds. The popup sits above the floating bug-report trigger (z-index 50).

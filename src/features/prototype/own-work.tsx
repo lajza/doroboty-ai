@@ -248,8 +248,9 @@ export function BriefSummary({ brief, questions }: { brief: Brief | null; questi
 }
 
 /**
- * "Jasny opis własnej roli" badge. When the brief has a simulated AI summary, the badge is a
- * popover trigger: it opens on hover, keyboard focus + Enter/Space and tap (touch has no hover).
+ * "Jasny opis własnej roli" badge. When the brief has simulated summaries of the attached
+ * materials, the badge is a popover trigger: it opens on hover, keyboard focus + Enter/Space
+ * and tap (touch has no hover). It adds what the card does not show: what is inside the files.
  */
 export function ClearRoleBadge({ brief }: { brief: Brief }) {
   const label = (
@@ -258,7 +259,7 @@ export function ClearRoleBadge({ brief }: { brief: Brief }) {
       Jasny opis własnej roli
     </>
   );
-  if (!brief.aiSummary) return <span className="brief-badge">{label}</span>;
+  if (brief.materialsSummary.length === 0) return <span className="brief-badge">{label}</span>;
   return (
     <Popover.Root>
       <Popover.Trigger
@@ -266,22 +267,41 @@ export function ClearRoleBadge({ brief }: { brief: Brief }) {
         delay={150}
         closeDelay={150}
         className="brief-badge brief-badge-trigger"
-        aria-label="Jasny opis własnej roli: pokaż podsumowanie AI"
+        aria-label="Jasny opis własnej roli: pokaż, co jest w materiałach"
       >
         {label}
         <Info aria-hidden="true" className="brief-badge-info" />
       </Popover.Trigger>
       <Popover.Portal>
-        <Popover.Positioner side="bottom" align="end" sideOffset={8} collisionPadding={12}>
+        <Popover.Positioner
+          className="brief-summary-positioner"
+          side="bottom"
+          align="end"
+          sideOffset={8}
+          collisionPadding={12}
+        >
           <Popover.Popup className="brief-summary-popup">
-            <Popover.Title className="brief-summary-title">Podsumowanie AI</Popover.Title>
-            <Popover.Description className={`brief-summary-text ${PRIVATE}`}>
-              {brief.aiSummary}
+            <Popover.Title className="brief-summary-title">
+              Co jest w materiałach (podsumowanie AI)
+            </Popover.Title>
+            <ul className={`brief-materials ${PRIVATE}`}>
+              {brief.materialsSummary.map((item, index) => {
+                const Icon = kindIcons[item.kind];
+                return (
+                  <li key={`${index}-${item.name}`}>
+                    <span className="brief-material-name">
+                      <Icon aria-hidden="true" />
+                      {kindLabels[item.kind]}: {item.name}
+                    </span>
+                    <span className="brief-summary-text">{item.summary}</span>
+                  </li>
+                );
+              })}
+            </ul>
+            <Popover.Description className="brief-summary-note">
+              Symulacja scenariusza: prototyp nie otwiera plików. AI streszcza materiały, nie ocenia
+              kandydata. Obejrzyj je przed rozmową.
             </Popover.Description>
-            <p className="brief-summary-note">
-              Symulacja scenariusza. AI streszcza opis i materiały kandydata, ale nie ocenia
-              kandydata. Słowa kandydata bez zmian są w briefie poniżej.
-            </p>
           </Popover.Popup>
         </Popover.Positioner>
       </Popover.Portal>

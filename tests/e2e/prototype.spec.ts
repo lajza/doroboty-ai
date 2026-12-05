@@ -1012,20 +1012,20 @@ test("candidate snapshot supports custom CV and long content at desktop and mobi
 });
 
 for (const width of [1280, 375]) {
-  test(`clear-role badge opens the AI summary by hover, keyboard and tap at ${width}px`, async ({
+  test(`clear-role badge opens the materials summary by hover, keyboard and tap at ${width}px`, async ({
     page,
   }) => {
     await page.setViewportSize({ width, height: 900 });
     await choose(page, "Karolina Wiśniewska");
     await page.goto("/#/app/kandydaci");
     const badge = page.getByRole("button", {
-      name: "Jasny opis własnej roli: pokaż podsumowanie AI",
+      name: "Jasny opis własnej roli: pokaż, co jest w materiałach",
     });
     await expect(badge).toHaveCount(2);
-    const summary = page.getByRole("dialog", { name: "Podsumowanie AI" });
+    const summary = page.getByRole("dialog", { name: "Co jest w materiałach (podsumowanie AI)" });
     if (width > 600) {
       await badge.first().hover();
-      await expect(summary).toContainText("70% zgłoszeń");
+      await expect(summary).toContainText("progi pewności");
       await page.mouse.move(0, 0);
       await expect(summary).toBeHidden();
       await badge.first().focus();
@@ -1036,7 +1036,7 @@ for (const width of [1280, 375]) {
       await expect(badge.first()).toBeFocused();
     } else {
       await badge.nth(1).click();
-      await expect(summary).toContainText("400 fakturach");
+      await expect(summary).toContainText("integrację z systemem obiegu");
       const box = await summary.boundingBox();
       expect(box!.x).toBeGreaterThanOrEqual(0);
       expect(box!.x + box!.width).toBeLessThanOrEqual(width);
