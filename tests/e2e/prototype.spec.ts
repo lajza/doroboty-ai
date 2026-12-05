@@ -1010,3 +1010,36 @@ test("candidate snapshot supports custom CV and long content at desktop and mobi
     record.answer,
   );
 });
+
+for (const width of [1280, 375]) {
+  test(`clear-role badge opens the AI summary by hover, keyboard and tap at ${width}px`, async ({
+    page,
+  }) => {
+    await page.setViewportSize({ width, height: 900 });
+    await choose(page, "Karolina Wiśniewska");
+    await page.goto("/#/app/kandydaci");
+    const badge = page.getByRole("button", {
+      name: "Jasny opis własnej roli: pokaż podsumowanie AI",
+    });
+    await expect(badge).toHaveCount(2);
+    const summary = page.getByRole("dialog", { name: "Podsumowanie AI" });
+    if (width > 600) {
+      await badge.first().hover();
+      await expect(summary).toContainText("70% zgłoszeń");
+      await page.mouse.move(0, 0);
+      await expect(summary).toBeHidden();
+      await badge.first().focus();
+      await page.keyboard.press("Enter");
+      await expect(summary).toBeVisible();
+      await page.keyboard.press("Escape");
+      await expect(summary).toBeHidden();
+      await expect(badge.first()).toBeFocused();
+    } else {
+      await badge.nth(1).click();
+      await expect(summary).toContainText("400 fakturach");
+      const box = await summary.boundingBox();
+      expect(box!.x).toBeGreaterThanOrEqual(0);
+      expect(box!.x + box!.width).toBeLessThanOrEqual(width);
+    }
+  });
+}

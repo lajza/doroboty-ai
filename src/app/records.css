@@ -470,3 +470,55 @@
   width: 14px;
   height: 14px;
 }
+/* Badge with an AI summary: a popover trigger (hover, focus + Enter/Space, tap).
+   Hover uses the shared pink feedback from interactions.css; the open state keeps it. */
+.brief-badge-trigger {
+  font-family: inherit;
+}
+.brief-badge-trigger[data-popup-open] {
+  background: var(--gui-color-1-transparent);
+}
+.brief-badge-trigger:focus-visible {
+  outline: 2px solid var(--gui-focus);
+  outline-offset: 2px;
+}
+.brief-badge > .brief-badge-info {
+  width: 15px;
+  height: 15px;
+}
+.brief-summary-popup {
+  width: min(360px, calc(100vw - 24px));
+  display: grid;
+  gap: 8px;
+  padding: 16px 18px;
+  border: 1px solid #181818;
+  border-radius: var(--gui-radius-s);
+  background: var(--popover);
+  color: var(--popover-foreground);
+  font-family: var(--font-interface);
+  transition: opacity 120ms ease;
+}
+.brief-summary-popup[data-starting-style],
+.brief-summary-popup[data-ending-style] {
+  opacity: 0;
+}
+.brief-summary-title {
+  margin: 0;
+  font-size: var(--gui-text-xs);
+  font-weight: 600;
+}
+.brief-summary-text {
+  margin: 0;
+  font-size: var(--gui-text-s);
+  line-height: 1.5;
+}
+.brief-summary-note {
+  margin: 0;
+  color: var(--muted-foreground);
+  font-size: var(--gui-text-xxs);
+}
+@media (prefers-reduced-motion: reduce) {
+  .brief-summary-popup {
+    transition: none;
+  }
+}

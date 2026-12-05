@@ -36,6 +36,7 @@
         "ownPart": "Odpowiadałam za wdrożenie automatycznego przydzielania zgłoszeń w zespole obsługi (8 osób). Sama zdefiniowałam kategorie, progi pewności i ścieżkę ręcznej korekty, a inżynier ML zbudował model.",
         "effect": "70% zgłoszeń trafia od razu do właściwej kolejki, mierzone co tydzień w raporcie kolejek.",
         "missing": "Brak informacji, co nie zadziałało i jak to poprawiano.",
+        "aiSummary": "Sama zaprojektowała zasady automatycznego przydzielania zgłoszeń: kategorie, progi pewności i ścieżkę ręcznej korekty. Model zbudował inżynier ML, a decyzję o wyłączeniu ręcznego sortowania podjął kierownik zmiany. Po sześciu tygodniach 70% zgłoszeń trafiało od razu do właściwej kolejki (cotygodniowy raport kolejek). Dołączyła zrzut raportu i 4-minutowe nagranie z omówieniem wdrożenia.",
         "criteria": {
           "responsibility": true,
           "task": true,
@@ -64,6 +65,7 @@
         "ownPart": "Odpowiadałem za asystenta, który podpowiada opis kosztów do faktur w dziale finansów. Przepisałem z księgowymi reguły opisu i przetestowałem podpowiedzi na 400 fakturach z poprzedniego kwartału.",
         "effect": "Czas opisu faktury spadł z ok. 4 do 1,5 minuty (pomiar z systemu obiegu dokumentów).",
         "missing": "Nie wiadomo, kto budował integrację i kto decydował o wdrożeniu.",
+        "aiSummary": "Odpowiadał za asystenta podpowiadającego opis kosztów do faktur. Sam przepisał z księgowymi reguły opisu i przetestował podpowiedzi na 400 fakturach z poprzedniego kwartału. Czas opisu jednej faktury spadł z około 4 do 1,5 minuty według systemu obiegu dokumentów. Nie napisał, kto budował integrację. Dołączył link do case study.",
         "criteria": {
           "responsibility": true,
           "task": true,

@@ -205,4 +205,31 @@ describe("own-work field and recruiter brief (I5)", () => {
     expect(parsed.applications[0].ownWork).toEqual({ text: "", attachments: [] });
     expect(parsed.applications[0].brief).toBeNull();
   });
+  it("loads saved briefs without an AI summary and keeps the badge summary for seeds", () => {
+    const legacy = JSON.parse(JSON.stringify(initialState()));
+    for (const a of legacy.applications) if (a.brief) delete a.brief.aiSummary;
+    const parsed = stateSchema.parse(legacy);
+    expect(parsed.applications.every((a) => !a.brief || a.brief.aiSummary === "")).toBe(true);
+    const ewa = initialState().applications.find((x) => x.candidateName === "Ewa Lis")!;
+    expect(ewa.brief?.aiSummary).toContain("70% zgłoszeń");
+  });
+  it("adds Anna's prepared AI summary when she submits own work", () => {
+    const s = as(initialState(), "candidate-anna");
+    const next = transition(
+      s,
+      {
+        type: "submit",
+        jobId: s.jobs[1].id,
+        notes: "",
+        generated: "",
+        answer: "Approved application with sufficient context.",
+        ownWork: { text: "Sama prowadziłam wdrożenie asystenta.", attachments: [] },
+        consent: true,
+      },
+      time,
+      "application-anna-summary",
+    );
+    const app = next.applications.find((x) => x.id === "application-anna-summary")!;
+    expect(app.brief?.aiSummary).toMatch(/^Prowadziła rozwój asystenta/);
+  });
 });

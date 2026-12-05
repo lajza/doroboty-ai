@@ -13,6 +13,7 @@
       "project": "Asystent do zgłoszeń dla zespołów operacyjnych.",
       "effect": "Skrócenie czasu obsługi o 30% (według CV; sposób pomiaru do potwierdzenia).",
       "missing": "Brak granicy roli: kto budował rozwiązanie, kto decydował o wdrożeniu.",
+      "aiSummary": "Prowadziła rozwój asystenta do zgłoszeń dla zespołów operacyjnych: badania z 18 użytkownikami, priorytetyzację i wdrożenie. Czas obsługi spadł o 30%, ale sposób pomiaru trzeba potwierdzić. Nie wiadomo, kto budował rozwiązanie i kto decydował o wdrożeniu.",
       "criteria": {
         "responsibility": true,
         "task": true,

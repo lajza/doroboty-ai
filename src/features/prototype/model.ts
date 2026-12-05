@@ -43,6 +43,8 @@ const briefSchema = z.object({
   ownPart: text,
   effect: text,
   missing: text,
+  /** Simulated AI summary of the candidate's own work, shown from the clear-role badge. */
+  aiSummary: text.default(""),
   criteria: z.object({
     responsibility: z.boolean(),
     task: z.boolean(),
@@ -297,7 +299,7 @@ export function initialState(): State {
     score: bob.exampleScore,
     summary: bob.exampleSummary,
     ownWork: emptyOwnWork(),
-    brief: seeds.marekBrief,
+    brief: briefSchema.parse(seeds.marekBrief),
     stage: "submitted",
     events: [{ stage: "submitted", at: "2026-11-02T09:00:00.000Z", note: "" }],
   });
@@ -317,7 +319,7 @@ export function initialState(): State {
       score: person.exampleScore,
       summary: person.exampleSummary,
       ownWork: ownWorkSchema.parse(seed.ownWork),
-      brief: seed.brief,
+      brief: briefSchema.parse(seed.brief),
       stage: "submitted",
       events: [{ stage: "submitted", at: seed.submittedAt, note: "" }],
     });
@@ -447,6 +449,7 @@ export function scenarioBrief(person: Person, ownWork: OwnWork): Brief | null {
       ownPart: "",
       effect: "",
       missing: "Kandydat nie opisał, co zrobił sam, i nie dodał materiałów.",
+      aiSummary: "",
       criteria: { responsibility: false, task: false, effect: false, boundary: false },
     };
   if (!person.exampleBrief) return null;

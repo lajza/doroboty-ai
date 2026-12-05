@@ -1,5 +1,6 @@
 import { useId, useState, type ChangeEvent } from "react";
-import { FileImage, Link2, Mic, Video, X } from "lucide-react";
+import { Popover } from "@base-ui/react/popover";
+import { FileImage, Info, Link2, Mic, Quote, Video, X } from "lucide-react";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
 import { Textarea } from "@/components/ui/textarea";
@@ -243,5 +244,47 @@ export function BriefSummary({ brief, questions }: { brief: Brief | null; questi
       </dl>
       <CriteriaList brief={brief} questions={questions} />
     </div>
+  );
+}
+
+/**
+ * "Jasny opis własnej roli" badge. When the brief has a simulated AI summary, the badge is a
+ * popover trigger: it opens on hover, keyboard focus + Enter/Space and tap (touch has no hover).
+ */
+export function ClearRoleBadge({ brief }: { brief: Brief }) {
+  const label = (
+    <>
+      <Quote aria-hidden="true" />
+      Jasny opis własnej roli
+    </>
+  );
+  if (!brief.aiSummary) return <span className="brief-badge">{label}</span>;
+  return (
+    <Popover.Root>
+      <Popover.Trigger
+        openOnHover
+        delay={150}
+        closeDelay={150}
+        className="brief-badge brief-badge-trigger"
+        aria-label="Jasny opis własnej roli: pokaż podsumowanie AI"
+      >
+        {label}
+        <Info aria-hidden="true" className="brief-badge-info" />
+      </Popover.Trigger>
+      <Popover.Portal>
+        <Popover.Positioner side="bottom" align="end" sideOffset={8} collisionPadding={12}>
+          <Popover.Popup className="brief-summary-popup">
+            <Popover.Title className="brief-summary-title">Podsumowanie AI</Popover.Title>
+            <Popover.Description className={`brief-summary-text ${PRIVATE}`}>
+              {brief.aiSummary}
+            </Popover.Description>
+            <p className="brief-summary-note">
+              Symulacja scenariusza. AI streszcza opis i materiały kandydata, ale nie ocenia
+              kandydata. Słowa kandydata bez zmian są w briefie poniżej.
+            </p>
+          </Popover.Popup>
+        </Popover.Positioner>
+      </Popover.Portal>
+    </Popover.Root>
   );
 }
